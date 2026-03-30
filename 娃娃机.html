@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>祝你快乐！送你一台抓娃娃机~</title>
+    <style>
+        body { 
+            background: linear-gradient(135deg, #ffd6e5, #a8d8ea); 
+            background-size: cover;
+            text-align: center; 
+            font-family: 'Comic Sans MS', cursive; 
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        h1 {
+            color: #ff6b9d;
+            text-shadow: 2px 2px 4px rgba(255,107,157,0.2);
+        }
+        #machine {
+            width: 300px;
+            height: 400px;
+            background: #ffffff;
+            margin: 20px auto;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border: 5px solid #ffd6e5;
+        }
+        #claw {
+            width: 50px;
+            height: 30px;
+            background: #ffb3d1;
+            position: absolute;
+            top: 50px;
+            left: 125px;
+            transition: all 0.5s;
+            border-radius: 5px;
+            border: 2px solid #ff99c8;
+        }
+        .toy {
+            width: 40px;
+            height: 40px;
+            position: absolute;
+            bottom: 20px;
+            border-radius: 50%;
+            transition: all 0.5s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            border: 2px solid #ffffff;
+        }
+        #toy1 { background: #ffb3d1; left: 30px; }
+        #toy2 { background: #a8d8ea; left: 90px; }
+        #toy3 { background: #ffd93d; left: 150px; }
+        #toy4 { background: #90ee90; left: 210px; }
+        #toy5 { background: #d8bfd8; left: 270px; }
+        #message { 
+            margin: 20px auto;
+            color: #ff6b9d;
+            font-size: 24px;
+            font-weight: bold;
+            max-width: 80%;
+        }
+        #grab-btn {
+            background: #ff6b9d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(255,107,157,0.3);
+            transition: all 0.3s;
+        }
+        #grab-btn:hover {
+            background: #ff4785;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(255,107,157,0.4);
+        }
+        #grab-btn:active {
+            transform: translateY(1px);
+        }
+        #toy-image {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 80%;
+            max-height: 80%;
+            z-index: 100;
+            border: 5px solid #ffd6e5;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(255,107,157,0.3);
+        }
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,214,229,0.7);
+            z-index: 99;
+        }
+        button[onclick="toggleAudio()"] {
+            background: #a8d8ea;
+            color: #333;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(168,216,234,0.4);
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        button[onclick="toggleAudio()"]:hover {
+            background: #87ceeb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(168,216,234,0.5);
+        }
+    </style>
+</head>
+<body>
+    <h1>🎉 每天都要快乐呀，抓个娃娃吧~ 🎉</h1>
+    <div id="machine">
+        <div id="claw"></div>
+        <div class="toy" id="toy1"></div>
+        <div class="toy" id="toy2"></div>
+        <div class="toy" id="toy3"></div>
+        <div class="toy" id="toy4"></div>
+        <div class="toy" id="toy5"></div>
+    </div>
+    <button id="grab-btn" onclick="grab()">抓取！</button>
+    <div id="message"></div>
+
+    <!-- 图片弹层 -->
+    <div id="overlay" onclick="closeImage()"></div>
+    <img id="toy-image" onclick="closeImage()">
+    
+    <!-- 音频控制 -->
+    <div style="margin-top: 20px;">
+        <button onclick="toggleAudio()" style="background: #6b9aff; color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer;">
+            🎵 播放音乐
+        </button>
+    </div>
+    <audio id="background-music" src="不潮不用花钱2.0.mp3" loop>
+        您的浏览器不支持音频元素。
+    </audio>
+
+    <script>
+        // 玩具数据 - 对应海景图片路径
+        const toys = [
+            { 
+                id: 'toy1', 
+                caught: false, 
+                message: '🎁 抓到海景1！祝你永远开心~', 
+                image: '海景1.jpg'
+            },
+            { 
+                id: 'toy2', 
+                caught: false, 
+                message: '🎁 抓到海景2！希望你身体健康！', 
+                image: '海景2.jpg'
+            },
+            { 
+                id: 'toy3', 
+                caught: false, 
+                message: '🎁 抓到海景3！愿你顺遂无虞！', 
+                image: '海景3.jpg'
+            },
+            { 
+                id: 'toy4', 
+                caught: false, 
+                message: '🎁 抓到海景4！祝你前程似锦！', 
+                image: '海景4.jpg'
+            },
+            { 
+                id: 'toy5', 
+                caught: false, 
+                message: '🎁 抓到海景5！愿你万事如意！', 
+                image: '海景5.jpg'
+            }
+        ];
+        let caughtCount = 0;
+
+        function grab() {
+            if (caughtCount >= 5) return;
+            
+            const claw = document.getElementById('claw');
+            const message = document.getElementById('message');
+            const grabBtn = document.getElementById('grab-btn');
+            
+            // 禁用按钮防止重复点击
+            grabBtn.disabled = true;
+            message.innerHTML = "抓取中...";
+            
+            // 爪子下落动画
+            claw.style.top = '300px';
+            
+            setTimeout(() => {
+                // 找出未被抓取的玩具
+                const availableToys = toys.filter(toy => !toy.caught);
+                if (availableToys.length === 0) return;
+                
+                // 随机选择一个
+                const selectedToy = availableToys[Math.floor(Math.random() * availableToys.length)];
+                const toyElement = document.getElementById(selectedToy.id);
+                
+                // 标记为已抓取
+                selectedToy.caught = true;
+                caughtCount++;
+                
+                // 玩具消失动画
+                toyElement.style.bottom = '-50px';
+                toyElement.style.opacity = '0';
+                
+                // 爪子带着玩具上升
+                claw.style.top = '50px';
+                
+                // 显示消息
+                message.innerHTML = selectedToy.message;
+                
+                // 显示对应图片
+                if (selectedToy.image) {
+                    const toyImage = document.getElementById('toy-image');
+                    toyImage.src = selectedToy.image;
+                    toyImage.style.display = 'block';
+                    document.getElementById('overlay').style.display = 'block';
+                }
+                
+                // 重新启用按钮
+                grabBtn.disabled = false;
+                
+                // 检查是否全部抓完
+                if (caughtCount === 5) {
+                    message.innerHTML = "🎊 恭喜你抓到了所有娃娃！即将跳转...";
+                    setTimeout(() => {
+                        // 优先使用parent.loadGame（通过iframe打开时）
+                        if (typeof parent.loadGame === 'function') {
+                            parent.loadGame('success.html');
+                        } else {
+                            // 直接跳转（直接打开娃娃机.html时）
+                            window.location.href = 'success.html';
+                        }
+                    }, 2000);
+                }
+            }, 800);
+        }
+
+        function closeImage() {
+            document.getElementById('toy-image').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+        
+        function toggleAudio() {
+            const audio = document.getElementById('background-music');
+            const button = document.querySelector('button[onclick="toggleAudio()"]');
+            
+            if (audio.paused) {
+                audio.play();
+                button.innerHTML = '🎵 暂停音乐';
+                // 保存播放状态
+                localStorage.setItem('audioPlaying', 'true');
+            } else {
+                audio.pause();
+                button.innerHTML = '🎵 播放音乐';
+                // 保存播放状态
+                localStorage.setItem('audioPlaying', 'false');
+            }
+        }
+        
+        // 当页面加载时，恢复音频播放状态
+        window.onload = function() {
+            const audio = document.getElementById('background-music');
+            const wasPlaying = localStorage.getItem('audioPlaying') === 'true';
+            const resumeTime = parseFloat(localStorage.getItem('audioTime')) || 0;
+            
+            if (wasPlaying) {
+                audio.currentTime = resumeTime;
+                audio.play().catch(e => console.log("恢复播放失败:", e));
+                const button = document.querySelector('button[onclick="toggleAudio()"]');
+                button.innerHTML = '🎵 暂停音乐';
+            }
+        };
+        
+        // 当页面即将卸载时，保存音频播放状态
+        window.onbeforeunload = function() {
+            const audio = document.getElementById('background-music');
+            localStorage.setItem('audioPlaying', !audio.paused);
+            localStorage.setItem('audioTime', audio.currentTime);
+        };
+    </script>
+</body>
+</html>

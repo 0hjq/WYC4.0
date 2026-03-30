@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>抓完啦！</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #ffd6e5, #a8d8ea);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+            max-width: 80%;
+            position: relative;
+            z-index: 10;
+            transform: scale(0.9);
+            animation: cardAppear 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            border: 3px solid #ffd6e5;
+        }
+        h1 {
+            color: #ff6b9d;
+            font-size: 2.8em;
+            margin: 0 0 20px;
+            text-shadow: 2px 2px 4px rgba(255, 107, 157, 0.2);
+        }
+        p {
+            color: #333;
+            font-size: 1.3em;
+            line-height: 1.8;
+            margin: 15px 0;
+        }
+        .btn {
+            background: #ff6b9d;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.3);
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: #ff4785;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 107, 157, 0.4);
+        }
+        .btn:active {
+            transform: translateY(1px);
+        }
+        .floating {
+            position: absolute;
+            animation: float 6s ease-in-out infinite;
+            z-index: 1;
+        }
+        .floating:nth-child(1) {
+            width: 80px;
+            top: 15%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+        .floating:nth-child(2) {
+            width: 100px;
+            top: 25%;
+            right: 15%;
+            animation-delay: 0.5s;
+        }
+        .floating:nth-child(3) {
+            width: 60px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 1s;
+        }
+        .floating:nth-child(4) {
+            width: 70px;
+            bottom: 15%;
+            right: 25%;
+            animation-delay: 1.5s;
+        }
+        @keyframes cardAppear {
+            0% { transform: scale(0.9) translateY(50px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        .stars {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.2; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 漂浮的装饰元素 -->
+    <img src="https://img.icons8.com/color/96/000000/unicorn.png" class="floating">
+    <img src="https://img.icons8.com/color/96/000000/balloons.png" class="floating">
+    <img src="https://img.icons8.com/color/96/000000/ice-cream-cone.png" class="floating">
+    <img src="https://img.icons8.com/color/96/000000/lollipop.png" class="floating">
+
+    <!-- 星星背景 -->
+    <div id="stars-container"></div>
+
+    <!-- 主要内容卡片 -->
+    <div class="card">
+        <h1>🎊 恭喜你！ 🎊</h1>
+        <p>你已经抓完了所有娃娃！</p>
+ 
+        <p>愿你的生活永远顺遂</p>
+        <p>充满开心与甜蜜！！</p>
+        <p>愿你的日子和海南的阳光一样</p>
+        <p>温暖又明亮！！</p>
+        
+        <button class="btn" onclick="goBack()">返回抓娃娃</button>
+    </div>
+
+    <!-- 音频元素 - 添加到success页面 -->       
+    <audio id="bgMusic" src="不潮不用花钱2.0.mp3" loop>
+        您的浏览器不支持音频元素。
+    </audio>
+ 
+    <script>
+        // 恢复音频播放状态
+        const audio = document.getElementById('bgMusic');
+        const wasPlaying = localStorage.getItem('audioPlaying') === 'true';
+        const resumeTime = parseFloat(localStorage.getItem('audioTime')) || 0;
+        
+        if (wasPlaying) {
+            audio.currentTime = resumeTime;
+            audio.play().catch(e => console.log("恢复播放失败:", e));
+        }
+        
+        // 当页面即将卸载时，保存音频播放状态
+        window.onbeforeunload = function() {
+            const audio = document.getElementById('bgMusic');
+            localStorage.setItem('audioPlaying', !audio.paused);
+            localStorage.setItem('audioTime', audio.currentTime);
+        };
+        
+        // 返回抓娃娃页面的函数
+        function goBack() {
+            // 优先使用parent.loadGame（通过iframe打开时）
+            if (typeof parent.loadGame === 'function') {
+                parent.loadGame('娃娃机.html');
+            } else {
+                // 直接跳转（直接打开success.html时）
+                window.location.href = '娃娃机.html';
+            }
+        }
+        // 创建随机星星背景
+        function createStars() {
+            const container = document.getElementById('stars-container');
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'stars';
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.top = Math.random() * 100 + 'vh';
+                star.style.width = (Math.random() * 3 + 2) + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(star);
+            }
+        }
+
+        // 初始化效果
+        window.onload = function() {
+            createStars();
+            
+            // 添加彩色纸屑效果（可选）
+            setTimeout(() => {
+                const colors = ['#ff8fab', '#a6c1ee', '#b5ead7', '#ffdac1'];
+                for (let i = 0; i < 30; i++) {
+                    const dot = document.createElement('div');
+                    dot.style.position = 'absolute';
+                    dot.style.width = '8px';
+                    dot.style.height = '8px';
+                    dot.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    dot.style.borderRadius = '50%';
+                    dot.style.left = Math.random() * 100 + 'vw';
+                    dot.style.top = '-10px';
+                    dot.style.animation = `fall ${Math.random() * 2 + 2}s linear forwards`;
+                    document.body.appendChild(dot);
+                    
+                    // 动态添加动画
+                    const style = document.createElement('style');
+                    style.innerHTML = `
+                        @keyframes fall {
+                            to {
+                                top: 110vh;
+                                transform: translateX(${Math.random() * 200 - 100}px);
+                            }
+                        }
+                    `;
+                    document.head.appendChild(style);
+                }
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
